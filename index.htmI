@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lambamba Rush - Worth Final</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif}
+body{background:#0a1a0a;color:#fff;text-align:center;overflow:hidden}
+header{padding:12px;background:#111;display:flex;justify-content:space-between;align-items:center}
+#balance{color:#FFD700;font-weight:bold;font-size:18px}
+canvas{background:linear-gradient(#87CEEB,#228B22);display:block;margin:10px auto;border:3px solid #FFD700;border-radius:12px;touch-action:none}
+.btn{padding:12px 18px;margin:6px;background:#FFD700;color:#000;border:none;border-radius:8px;font-weight:bold;font-size:16px}
+#controls{display:flex;justify-content:center;gap:20px}
+.shop{background:#1a2f1a;margin:10px;padding:10px;border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+<div><b>LAMBAMBA RUSH</b> ⛏️</div>
+<div id="balance">0 Coins | GH₵ 0.00</div>
+</header>
+<canvas id="game" width="360" height="480"></canvas>
+<div id="controls">
+<button class="btn" id="left">◀ LEFT</button>
+<button class="btn" id="jump">JUMP ⬆️</button>
+<button class="btn" id="right">RIGHT ▶</button>
+</div>
+<div class="shop">
+<button class="btn" onclick="convert()">CONVERT TO GH₵ (100 coins = GH₵ 1)</button>
+<button class="btn" onclick="withdraw()">WITHDRAW MTN / Telecel / AT</button>
+<p style="font-size:12px;margin-top:8px;opacity:.7">Demo Mode: Coins are virtual. Connect backend for real Mobile Money payouts.</p>
+</div>
+<script>
+const c=document.getElementById('game'),ctx=c.getContext('2d');
+let x=160,y=380,vx=0,vy=0,coins=0,ghc=0,ground=420;
+let golds=[{x:100,y:380},{x:220,y:320},{x:60,y:250},{x:280,y:200}];
+function draw(){
+ctx.clearRect(0,0,360,480);
+ctx.fillStyle='#8B4513';ctx.fillRect(0,ground,360,60);
+ctx.fillStyle='#FFD700';
+golds.forEach(g=>{ctx.beginPath();ctx.arc(g.x,g.y,12,0,6.28);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(g.x-2,g.y-2,4,4);ctx.fillStyle='#FFD700'});
+ctx.fillStyle='#ff6600';ctx.fillRect(x,y,20,20);
+ctx.fillStyle='#000';ctx.fillRect(x+4,y+4,4,4);ctx.fillRect(x+12,y+4,4,4);
+if(x<0)x=0;if(x>340)x=340;
+}
+function update(){
+x+=vx;vy+=0.8;y+=vy;
+if(y>ground-20){y=ground-20;vy=0}
+golds.forEach((g,i)=>{if(Math.abs(x-g.x)<20&&Math.abs(y-g.y)<20){coins+=10;golds.splice(i,1);if(golds.length<4)golds.push({x:Math.random()*300+20,y:Math.random()*300+50});updateUI()}});
+requestAnimationFrame(()=>{update();draw();});
+}
+function updateUI(){document.getElementById('balance').innerText=coins+' Coins | GH₵ '+ghc.toFixed(2)}
+document.getElementById('left').ontouchstart=()=>vx=-4;document.getElementById('left').ontouchend=()=>vx=0;
+document.getElementById('right').ontouchstart=()=>vx=4;document.getElementById('right').ontouchend=()=>vx=0;
+document.getElementById('jump').ontouchstart=()=>{if(y>=ground-20)vy=-13};
+document.onkeydown=e=>{if(e.key=='ArrowLeft')vx=-4;if(e.key=='ArrowRight')vx=4;if(e.key==' ')if(y>=ground-20)vy=-13};
+document.onkeyup=()=>vx=0;
+function convert(){if(coins>=100){let c=Math.floor(coins/100);ghc+=c;coins-=c*100;alert('Converted '+c*100+' coins to GH₵ '+c);updateUI()}else alert('Need 100 coins minimum') }
+function withdraw(){if(ghc>=1)prompt('Enter MoMo Number for GH₵ '+ghc.toFixed(2)+' payout:\nMTN / Telecel / AT');else alert('Need GH₵ 1.00 minimum to withdraw. Keep mining!')}
+update();draw();
+</script>
+</body>
+</html>
